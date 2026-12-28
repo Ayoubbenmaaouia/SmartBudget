@@ -1,0 +1,122 @@
+@startuml diagramme_classes
+' SmartBudget — diagramme de classes (modèle du domaine)
+' Correspond aux modèles SQLAlchemy de backend/app/models ; Prevision (US9) est à venir.
+hide circle
+skinparam classAttributeIconSize 0
+skinparam class {
+  BackgroundColor #F5F8FF
+  BorderColor #3B5BA9
+}
+
+enum TypeTransaction {
+  REVENU
+  DEPENSE
+}
+
+enum StatutObjectif {
+  ATTEINT
+  EN_BONNE_VOIE
+  EN_RETARD
+  DATE_DEPASSEE
+}
+
+class Utilisateur {
+  - id : int
+  - email : String
+  - nomComplet : String
+  - motDePasseHache : String
+  - dateCreation : DateTime
+  + sInscrire()
+  + seConnecter() : JetonJWT
+  + consulterTableauDeBord(mois)
+}
+
+class Administrateur {
+  + gererUtilisateurs()
+  + gererCategories()
+}
+
+class Categorie {
+  - id : int
+  - nom : String
+  - type : TypeTransaction
+  - icone : String
+  - couleur : String
+}
+
+class Transaction {
+  - id : int
+  - type : TypeTransaction
+  - montant : Decimal
+  - description : String
+  - date : Date
+  - dateCreation : DateTime
+  + estInhabituelle() : bool
+}
+
+class Budget {
+  - id : int
+  - montantMensuel : Decimal
+  + depenseReelle(mois) : Decimal
+  + ecart(mois) : Decimal
+  + statut(mois) : String
+}
+
+class ObjectifEpargne {
+  - id : int
+  - nom : String
+  - icone : String
+  - montantCible : Decimal
+  - dateLimite : Date [0..1]
+  - dateCreation : DateTime
+  + montantEpargne() : Decimal
+  + resteAEpargner() : Decimal
+  + mensualiteNecessaire() : Decimal
+  + statut() : StatutObjectif
+}
+
+class Versement {
+  - id : int
+  - montant : Decimal
+  - date : Date
+  - note : String
+}
+
+class Prevision <<à venir US9>> {
+  - mois : Date
+  - montantPrevu : Decimal
+  + calculer(historique)
+}
+
+Administrateur -|> Utilisateur
+
+Utilisateur "1" *-- "0..*" Transaction : effectue >
+Utilisateur "1" *-- "0..*" Budget : définit >
+Utilisateur "1" *-- "0..*" ObjectifEpargne : poursuit >
+Utilisateur "1" -- "0..*" Prevision : reçoit >
+
+Transaction "0..*" --> "1" Categorie : classée dans >
+Budget "0..*" --> "1" Categorie : limite >
+Prevision "0..*" --> "0..1" Categorie : porte sur >
+
+ObjectifEpargne "1" *-- "0..*" Versement : alimenté par >
+
+Transaction ..> TypeTransaction
+Categorie ..> TypeTransaction
+ObjectifEpargne ..> StatutObjectif
+
+note bottom of Budget
+  Unique par (utilisateur, catégorie) ;
+  statut : ok < 80 % ≤ warning ≤ 100 % < exceeded
+end note
+
+note bottom of Versement
+  montant < 0 = retrait
+end note
+
+note top of Administrateur
+  Implémenté par l'attribut
+  is_admin de User
+end note
+
+@enduml

@@ -1,0 +1,76 @@
+@startuml cas_utilisation_global
+' SmartBudget — diagramme de cas d'utilisation global
+left to right direction
+skinparam packageStyle rectangle
+skinparam actorStyle awesome
+skinparam usecase {
+  BackgroundColor #F5F8FF
+  BorderColor #3B5BA9
+}
+
+actor "Utilisateur" as U
+actor "Administrateur" as A
+actor "Agent IA" as IA <<système>>
+
+U <|-- A
+
+rectangle "SmartBudget" {
+  usecase "S'authentifier" as UC_AUTH
+  usecase "Créer un compte" as UC_REG
+  usecase "Gérer son compte" as UC_ACC
+
+  usecase "Gérer les revenus" as UC_INC
+  usecase "Gérer les dépenses" as UC_EXP
+  usecase "Scanner un ticket de caisse" as UC_SCAN
+
+  usecase "Gérer les budgets\npar catégorie" as UC_BUD
+  usecase "Consulter le tableau de bord\net les statistiques" as UC_DASH
+  usecase "Consulter la prévision\ndes dépenses" as UC_FORE
+
+  usecase "Gérer les objectifs d'épargne" as UC_GOAL
+  usecase "Ajouter / retirer\nun versement" as UC_CONTRIB
+
+  usecase "Recevoir alertes\net recommandations" as UC_ALERT
+
+  usecase "Catégoriser automatiquement\nune dépense" as UC_CAT
+  usecase "Détecter les dépenses\ninhabituelles" as UC_ANOM
+  usecase "Prévoir les dépenses\ndu mois suivant" as UC_PRED
+  usecase "Évaluer la faisabilité\nd'un objectif" as UC_FEAS
+
+  usecase "Gérer les utilisateurs" as UC_USERS
+  usecase "Gérer les catégories" as UC_CATS
+}
+
+U --> UC_REG
+U --> UC_AUTH
+U --> UC_ACC
+U --> UC_INC
+U --> UC_EXP
+U --> UC_BUD
+U --> UC_DASH
+U --> UC_FORE
+U --> UC_GOAL
+U --> UC_ALERT
+
+A --> UC_USERS
+A --> UC_CATS
+
+
+note "Tous les cas d'utilisation, sauf « Créer un compte »,\nincluent « S'authentifier »" as N_AUTH
+N_AUTH .. UC_AUTH
+
+UC_SCAN ..> UC_EXP : <<extend>>
+UC_CONTRIB ..> UC_GOAL : <<extend>>
+UC_EXP ..> UC_CAT : <<include>>
+UC_SCAN ..> UC_CAT : <<include>>
+UC_ALERT ..> UC_ANOM : <<include>>
+UC_FORE ..> UC_PRED : <<include>>
+UC_GOAL ..> UC_FEAS : <<include>>
+
+UC_CAT <-- IA
+UC_ANOM <-- IA
+UC_PRED <-- IA
+UC_FEAS <-- IA
+UC_SCAN <-- IA
+
+@enduml

@@ -1,0 +1,28 @@
+# env
+.env
+.env.local
+
+# python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# node / expo
+node_modules/
+.expo/
+dist/
+web-build/
+*.tsbuildinfo
+
+# os / editors
+.DS_Store
+.vscode/
+.idea/
+
+# docs
+*.pdf
+*.pptx
+
+# scan debug dumps (SCAN_DEBUG_DIR)
+backend/.scan-debug/
